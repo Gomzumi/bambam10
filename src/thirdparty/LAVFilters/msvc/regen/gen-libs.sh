@@ -129,8 +129,8 @@ cat > "$L/dav1d/include/config.h" <<'H'
 #define ARCH_LOONGARCH64 0
 #define CONFIG_16BPC 1
 #define CONFIG_8BPC 1
+#define CONFIG_ASM_DEBUG 0
 #define CONFIG_LOG 1
-#define CONFIG_MACOS_KPERF 0
 #define ENDIANNESS_BIG 0
 #define HAVE_ALIGNED_ALLOC 0
 #define HAVE_ASM 1
@@ -149,6 +149,7 @@ cat > "$L/dav1d/include/config.h" <<'H'
 #define HAVE_PTHREAD_SETAFFINITY_NP 0
 #define HAVE_PTHREAD_SETNAME_NP 0
 #define HAVE_PTHREAD_SET_NAME_NP 0
+#define HAVE_SIGACTION 0
 #define HAVE_SYS_TYPES_H 1
 #define HAVE_UNISTD_H 0
 #define STACK_ALIGNMENT 16
@@ -179,7 +180,7 @@ H
 T=$(mktemp); {
   for f in cdf cpu ctx data decode dequant_tables getbits intra_edge itx_1d lf_mask lib log mem msac obu pal picture qm ref refmvs scan tables thread_task warpmv wedge x86/cpu win32/thread; do cl_item "dav1d/src/$f.c"; done
   for f in cdef_apply_tmpl cdef_tmpl fg_apply_tmpl filmgrain_tmpl ipred_prepare_tmpl ipred_tmpl itx_tmpl lf_apply_tmpl loopfilter_tmpl looprestoration_tmpl lr_apply_tmpl mc_tmpl recon_tmpl; do cl_item_bd "dav1d/src/$f.c" 8; cl_item_bd "dav1d/src/$f.c" 16; done
-  for f in cpuid msac pal refmvs itx_avx512 cdef_avx2 itx_avx2 cdef_sse itx_sse cdef_avx512 filmgrain_avx512 ipred_avx512 loopfilter_avx512 looprestoration_avx512 mc_avx512 filmgrain_avx2 ipred_avx2 loopfilter_avx2 looprestoration_avx2 mc_avx2 filmgrain_sse ipred_sse loopfilter_sse looprestoration_sse mc_sse cdef16_avx512 filmgrain16_avx512 ipred16_avx512 itx16_avx512 loopfilter16_avx512 looprestoration16_avx512 mc16_avx512 cdef16_avx2 filmgrain16_avx2 ipred16_avx2 itx16_avx2 loopfilter16_avx2 looprestoration16_avx2 mc16_avx2 cdef16_sse filmgrain16_sse ipred16_sse itx16_sse loopfilter16_sse looprestoration16_sse mc16_sse; do nasm_item "dav1d/src/x86/$f.asm" dav1d/src include; done
+  for f in cpuid lf_mask msac pal refmvs itx_avx512 cdef_avx2 itx_avx2 cdef_sse itx_sse cdef_avx512 filmgrain_avx512 ipred_avx512 loopfilter_avx512 looprestoration_avx512 mc_avx512 filmgrain_avx2 ipred_avx2 loopfilter_avx2 looprestoration_avx2 mc_avx2 filmgrain_sse ipred_sse loopfilter_sse looprestoration_sse mc_sse cdef16_avx512 filmgrain16_avx512 ipred16_avx512 itx16_avx512 loopfilter16_avx512 looprestoration16_avx512 mc16_avx512 cdef16_avx2 filmgrain16_avx2 ipred16_avx2 itx16_avx2 loopfilter16_avx2 looprestoration16_avx2 mc16_avx2 cdef16_sse filmgrain16_sse ipred16_sse itx16_sse loopfilter16_sse looprestoration16_sse mc16_sse; do nasm_item "dav1d/src/x86/$f.asm" dav1d/src include; done
 } > "$T"
-emit dav1d dav1d dav1d 'include;dav1d\include\compat\msvc;dav1d;dav1d\include;dav1d\src' "" "/wd4028 /wd4090 /wd4996" "$T"
+emit dav1d dav1d dav1d 'include;dav1d\include\compat\msvc;dav1d;dav1d\include;dav1d\src' "" "/wd4028 /wd4090 /wd4996 /wd5287" "$T"
 echo "done"

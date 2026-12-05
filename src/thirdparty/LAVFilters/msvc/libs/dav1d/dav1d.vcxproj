@@ -24,7 +24,7 @@
     <ClCompile>
       <AdditionalIncludeDirectories>include;dav1d\include\compat\msvc;dav1d;dav1d\include;dav1d\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalOptions>/wd4028 /wd4090 /wd4996 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/wd4028 /wd4090 /wd4996 /wd5287 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -82,6 +82,7 @@
     <ClCompile Include="dav1d\src\recon_tmpl.c"><PreprocessorDefinitions>BITDEPTH=8;%(PreprocessorDefinitions)</PreprocessorDefinitions><ObjectFileName>$(IntDir)dav1d_src_recon_tmpl_8.obj</ObjectFileName></ClCompile>
     <ClCompile Include="dav1d\src\recon_tmpl.c"><PreprocessorDefinitions>BITDEPTH=16;%(PreprocessorDefinitions)</PreprocessorDefinitions><ObjectFileName>$(IntDir)dav1d_src_recon_tmpl_16.obj</ObjectFileName></ClCompile>
     <CustomBuild Include="dav1d\src\x86\cpuid.asm"><Command>nasm -f $(NasmFormat) -I&quot;$(ProjectDir)dav1d\src/&quot; -I&quot;$(ProjectDir)include/&quot; -o &quot;$(IntDir)dav1d_src_x86_cpuid_asm.obj&quot; &quot;%(FullPath)&quot;</Command><Outputs>$(IntDir)dav1d_src_x86_cpuid_asm.obj</Outputs><Message>Assembling %(Filename).asm</Message></CustomBuild>
+    <CustomBuild Include="dav1d\src\x86\lf_mask.asm"><Command>nasm -f $(NasmFormat) -I&quot;$(ProjectDir)dav1d\src/&quot; -I&quot;$(ProjectDir)include/&quot; -o &quot;$(IntDir)dav1d_src_x86_lf_mask_asm.obj&quot; &quot;%(FullPath)&quot;</Command><Outputs>$(IntDir)dav1d_src_x86_lf_mask_asm.obj</Outputs><Message>Assembling %(Filename).asm</Message></CustomBuild>
     <CustomBuild Include="dav1d\src\x86\msac.asm"><Command>nasm -f $(NasmFormat) -I&quot;$(ProjectDir)dav1d\src/&quot; -I&quot;$(ProjectDir)include/&quot; -o &quot;$(IntDir)dav1d_src_x86_msac_asm.obj&quot; &quot;%(FullPath)&quot;</Command><Outputs>$(IntDir)dav1d_src_x86_msac_asm.obj</Outputs><Message>Assembling %(Filename).asm</Message></CustomBuild>
     <CustomBuild Include="dav1d\src\x86\pal.asm"><Command>nasm -f $(NasmFormat) -I&quot;$(ProjectDir)dav1d\src/&quot; -I&quot;$(ProjectDir)include/&quot; -o &quot;$(IntDir)dav1d_src_x86_pal_asm.obj&quot; &quot;%(FullPath)&quot;</Command><Outputs>$(IntDir)dav1d_src_x86_pal_asm.obj</Outputs><Message>Assembling %(Filename).asm</Message></CustomBuild>
     <CustomBuild Include="dav1d\src\x86\refmvs.asm"><Command>nasm -f $(NasmFormat) -I&quot;$(ProjectDir)dav1d\src/&quot; -I&quot;$(ProjectDir)include/&quot; -o &quot;$(IntDir)dav1d_src_x86_refmvs_asm.obj&quot; &quot;%(FullPath)&quot;</Command><Outputs>$(IntDir)dav1d_src_x86_refmvs_asm.obj</Outputs><Message>Assembling %(Filename).asm</Message></CustomBuild>
