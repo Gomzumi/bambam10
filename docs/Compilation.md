@@ -7,7 +7,8 @@ with MinGW-w64 GCC, which needs MSYS2 and is only for those who want it.
 
 ## Part A: Visual Studio
 
-1. Install Visual Studio 2019, 2022 or 2026 (any edition will work fine). Select at minimum the following components:
+1. Install Visual Studio 2019, 2022 or 2026 (any edition will work fine). Visual Studio 2026 builds with its own
+   v145 toolset, Visual Studio 2022 with v143. Select at minimum the following components:
     - C++ core features
     - Windows Universal C Runtime
     - Windows Universal CRT SDK
@@ -59,7 +60,7 @@ only needs to exist; everything in it is optional:
 REM [Optional] Git location if it is not already in %PATH%
 SET "MPCHC_GIT=C:\Program Files\Git"
 REM [Optional] Visual Studio location if automatic detection fails
-SET "MPCHC_VS_PATH=C:\Program Files\Microsoft Visual Studio\2022\Community"
+SET "MPCHC_VS_PATH=C:\Program Files\Microsoft Visual Studio\18\Community"
 REM [Optional] Python, only for building the translations (Part F)
 SET "MPCHC_PYTHON=C:\Program Files\Python38"
 REM [Optional] Windows SDK version to use
