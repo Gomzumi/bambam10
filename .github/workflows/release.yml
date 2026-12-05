@@ -1,0 +1,149 @@
+name: Release
+
+# Runs only when started by hand: Actions -> Release -> Run workflow.
+# You type the release tag yourself; nothing is built on push or tag push.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create (e.g. v2.8.5)"
+        required: true
+        type: string
+      name:
+        description: "Release title (leave empty to use the tag)"
+        required: false
+        type: string
+        default: ""
+      prerelease:
+        description: "Mark as pre-release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  check-tag:
+    name: Check tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make sure the tag is valid and not already used
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$TAG" ] || ! git check-ref-format "refs/tags/$TAG"; then
+            echo "::error::'$TAG' is not a valid tag name"
+            exit 1
+          fi
+          if gh api "repos/${{ github.repository }}/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag '$TAG' already exists - pick another one"
+            exit 1
+          fi
+          echo "Tag '$TAG' is free"
+
+  build:
+    name: Build ${{ matrix.arch }}
+    needs: check-tag
+    runs-on: windows-2025
+    timeout-minutes: 300
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: Win32
+            arch: x86
+          - platform: x64
+            arch: x64
+    steps:
+      - name: Checkout (with submodules and full history for the version stamp)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install NASM
+        uses: ilammy/setup-nasm@v1
+
+      - name: Make sure Inno Setup 6 is installed (for the installer)
+        shell: pwsh
+        run: |
+          $keys = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1',
+                  'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1'
+          if ($keys | Where-Object { Test-Path $_ }) { Write-Host "Inno Setup 6 found" }
+          else { choco install innosetup -y --no-progress }
+
+      - name: Create build.user.bat
+        shell: cmd
+        run: echo @ECHO OFF> build.user.bat
+
+      - name: Build MPC-HC ${{ matrix.arch }} (player, LAV Filters, translations, installer, 7z)
+        shell: cmd
+        run: call build.bat Build ${{ matrix.platform }} Release Packages Silent Nocolors
+
+      - name: Collect files (names without version)
+        shell: pwsh
+        run: |
+          $arch = '${{ matrix.arch }}'
+          $out  = New-Item -ItemType Directory -Force -Path dist
+          $map = @{
+            "MPC-HC.*.$arch.7z"     = "MPC-HC.$arch.7z"
+            "MPC-HC.*.$arch.pdb.7z" = "MPC-HC.$arch.pdb.7z"
+            "MPC-HC.*.$arch.exe"    = "MPC-HC.$arch.exe"
+          }
+          foreach ($pattern in $map.Keys) {
+            $f = Get-ChildItem -Path bin -Filter $pattern -File | Select-Object -First 1
+            if (-not $f) {
+              Get-ChildItem bin -File | Format-Table Name, Length
+              throw "Missing build output matching $pattern"
+            }
+            Copy-Item $f.FullName (Join-Path $out $map[$pattern])
+            Write-Host "$($f.Name) -> $($map[$pattern])"
+          }
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.arch }}
+          path: bin/logs
+          if-no-files-found: ignore
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release ${{ inputs.tag }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build outputs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: List files
+        run: ls -l dist
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.name != '' && inputs.name || inputs.tag }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ inputs.prerelease }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*
