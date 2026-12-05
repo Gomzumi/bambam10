@@ -78,9 +78,17 @@ jobs:
           if ($keys | Where-Object { Test-Path $_ }) { Write-Host "Inno Setup 6 found" }
           else { choco install innosetup -y --no-progress }
 
-      - name: Create build.user.bat
-        shell: cmd
-        run: echo @ECHO OFF> build.user.bat
+      - name: Create build.user.bat (newest installed Windows 10/11 SDK)
+        shell: pwsh
+        run: |
+          # include\mpc-hc_config.h defaults to the Windows 8.1 SDK, which the runner does not have
+          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -Directory |
+                 Where-Object { $_.Name -match '^10\.0\.\d+\.\d+$' -and (Test-Path (Join-Path $_.FullName 'um\windows.h')) } |
+                 Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          if (-not $sdk) { throw 'No Windows 10/11 SDK found' }
+          Write-Host "Using Windows SDK $($sdk.Name)"
+          Set-Content -Path build.user.bat -Encoding ascii -Value @('@ECHO OFF', "SET `"MPCHC_WINSDK_VER=$($sdk.Name)`"")
+          Get-Content build.user.bat
 
       - name: Build MPC-HC ${{ matrix.arch }} (player, LAV Filters, translations, installer, 7z)
         shell: cmd

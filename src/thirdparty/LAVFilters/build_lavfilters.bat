@@ -131,6 +131,8 @@ GOTO End
 IF %ERRORLEVEL% NEQ 0 EXIT /B
 
 IF /I "%ARCH%" == "x86" (SET TOOLSETARCH=x86) ELSE (SET TOOLSETARCH=amd64)
+REM VsDevCmd changes to %USERPROFILE%\source when that folder exists; keep the current folder
+SET "VSCMD_START_DIR=%CD%"
 CALL "%TOOLSET%" -no_logo -arch=%TOOLSETARCH%
 
 SET START_TIME=%TIME%
