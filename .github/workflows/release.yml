@@ -70,6 +70,15 @@ jobs:
       - name: Install NASM
         uses: ilammy/setup-nasm@v1
 
+      - name: Set up Python (for the translations)
+        id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install polib (for the translations)
+        run: python -m pip install --upgrade polib
+
       - name: Make sure Inno Setup 6 is installed (for the installer)
         shell: pwsh
         run: |
@@ -78,7 +87,7 @@ jobs:
           if ($keys | Where-Object { Test-Path $_ }) { Write-Host "Inno Setup 6 found" }
           else { choco install innosetup -y --no-progress }
 
-      - name: Create build.user.bat (newest installed Windows 10/11 SDK)
+      - name: Create build.user.bat (Windows SDK and Python)
         shell: pwsh
         run: |
           # include\mpc-hc_config.h defaults to the Windows 8.1 SDK, which the runner does not have
@@ -87,7 +96,12 @@ jobs:
                  Sort-Object { [version]$_.Name } | Select-Object -Last 1
           if (-not $sdk) { throw 'No Windows 10/11 SDK found' }
           Write-Host "Using Windows SDK $($sdk.Name)"
-          Set-Content -Path build.user.bat -Encoding ascii -Value @('@ECHO OFF', "SET `"MPCHC_WINSDK_VER=$($sdk.Name)`"")
+          $py = Split-Path -Parent '${{ steps.python.outputs.python-path }}'
+          Set-Content -Path build.user.bat -Encoding ascii -Value @(
+            '@ECHO OFF',
+            "SET `"MPCHC_WINSDK_VER=$($sdk.Name)`"",
+            "SET `"MPCHC_PYTHON=$py`""
+          )
           Get-Content build.user.bat
 
       - name: Build MPC-HC ${{ matrix.arch }} (player, LAV Filters, translations, installer, 7z)
