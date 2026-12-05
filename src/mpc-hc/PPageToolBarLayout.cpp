@@ -94,7 +94,7 @@ void CPPageToolBarLayout::LoadToolBarButtons() {
     }
 
     int i = 0;
-    for (auto &[index, id] : idsSortedByIndex) {
+    for (auto &[svgIndex, id] : idsSortedByIndex) {
         auto& bInfo = supportedButtons[id];
         int index = m_list_inactive.InsertItem(LVIF_TEXT | LVIF_IMAGE | LVIF_PARAM, i++, tb.GetStringFromID(id), 0, 0, DescriptiveIcon(id), id);
         if (index == 0) {
